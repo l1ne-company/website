@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb: checks Node and installs npm dependencies from the lockfile.
+# Idempotent and fast on a warm snapshot: npm skips the install when node_modules already matches.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n==> %s\n' "$*"; }
+timed() { local start=$SECONDS; "$@"; echo "    done in $((SECONDS - start))s"; }
+
+step "Checking Node (Astro needs >= 22)"
+node_major="$(node -p 'process.versions.node.split(".")[0]')"
+if (( node_major < 22 )); then
+  echo "Node $(node -v) is too old for Astro; need >= 22" >&2
+  exit 1
+fi
+echo "    node $(node -v), npm $(npm -v)"
+
+step "Installing npm dependencies"
+if [[ -d node_modules ]] && npm ls --depth=0 >/dev/null 2>&1 && [[ ! package-lock.json -nt node_modules/.package-lock.json ]]; then
+  echo "    node_modules already matches package-lock.json"
+else
+  timed npm ci --no-audit --no-fund --loglevel=error
+fi
+
+step "Generating Astro types"
+timed npx --no-install astro sync --silent

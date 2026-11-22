@@ -1,0 +1,8 @@
+services:
+  site:
+    command: npx --no-install astro dev --host 0.0.0.0 --port "$PORT"
+    health: /
+    portal:
+      url: /
+      title: L1NE site
+      description: Astro dev server with live reload.
