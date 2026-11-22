@@ -1,0 +1,84 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/articles';
+import { formatDate } from '../../lib/date';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  // Older neighbour is "previous", newer is "next" (list is newest first).
+  return articles.map((article, i) => ({
+    params: { id: article.id },
+    props: { article, prev: articles[i + 1], next: articles[i - 1] },
+  }));
+}
+
+const { article, prev, next } = Astro.props;
+const { Content } = await render(article);
+const { title, description, author, date, program } = article.data;
+const words = article.body?.split(/\s+/).length ?? 0;
+const minutes = Math.max(1, Math.round(words / 220));
+---
+<Base title={title} description={description} type="article" published={date}>
+  <article class="article wrap">
+    <a class="back link" href="/articles/">← Articles</a>
+    <header>
+      <h1>{title}</h1>
+      <p class="byline">{author}</p>
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+        <span aria-hidden="true">·</span>
+        <span class="program">{program}</span>
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    {prev ? <a href={`/articles/${prev.id}/`}><span class="label">← Older</span><span>{prev.data.title}</span></a> : <span />}
+    {next ? <a class="pager__next" href={`/articles/${next.id}/`}><span class="label">Newer →</span><span>{next.data.title}</span></a> : <span />}
+  </nav>
+</Base>
+
+<style>
+  /* Single centered column after superlogical.com/updates: two-tone title, mono meta, 60ch body. */
+  .article { --col: 660px; padding-top: clamp(40px, 7vw, 96px); container-type: inline-size; }
+  .back { display: block; max-width: var(--col); margin: 0 auto 40px; font-size: 13px; color: var(--muted); }
+  header { max-width: var(--col); margin: 0 auto; }
+  h1, .byline { font-family: var(--sans); font-weight: 500; font-size: max(27px, min(1.5vw + .5rem, 2.75rem)); line-height: 1.15; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+  .byline { color: var(--dim); }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .program { color: var(--amber-text); }
+
+  .prose { max-width: var(--col); margin: 56px auto 0; font-family: var(--sans); font-size: min(.36vw + 1rem, 1.3rem); line-height: 1.5; color: var(--fg-2); }
+  .prose :global(> :first-child) { margin-top: 0; }
+  .prose :global(p) { margin: 1.25rem 0 0; }
+  .prose :global(h2) { font-size: 1em; font-weight: 500; color: var(--amber-text); margin: 2.75rem 0 0; letter-spacing: -.01em; }
+  .prose :global(h3) { font-size: 1em; font-weight: 500; color: var(--fg); margin: 2rem 0 0; }
+  .prose :global(a) { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color .15s; }
+  .prose :global(a:hover) { text-decoration-color: currentColor; }
+  .prose :global(strong) { color: var(--fg); font-weight: 600; }
+  .prose :global(ul), .prose :global(ol) { margin: 1.25rem 0 0; padding-left: 2rem; }
+  .prose :global(ul) { list-style: none; }
+  .prose :global(ul > li) { position: relative; }
+  .prose :global(ul > li::before) { content: '–'; position: absolute; left: -2rem; color: var(--dim); }
+  .prose :global(li + li) { margin-top: .5rem; }
+  .prose :global(li::marker) { color: var(--dim); font-family: var(--mono); font-size: .85em; }
+  .prose :global(blockquote) { margin: 2rem 0 0; padding-left: 1.5rem; border-left: 1px solid var(--purple); color: var(--muted); }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+  .prose :global(code) { font-family: var(--mono); font-size: .82em; background: #15110a; color: var(--fg); padding: .12em .35em; }
+  .prose :global(pre) { margin: 2rem 0 0; padding: 1.1rem 1.4rem; border: 1px solid var(--rule); font-size: .82em; line-height: 1.6; overflow-x: auto; }
+  .prose :global(pre code) { background: none; padding: 0; font-size: 1em; }
+  .prose :global(table) { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; margin: 2rem 0 0; font-size: .85em; font-variant-numeric: tabular-nums; }
+  .prose :global(th) { text-align: left; font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--amber-text); padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--rule); }
+  .prose :global(td) { padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  .prose :global(img) { margin-top: 2rem; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: calc(660px + 2 * var(--gutter)); margin-top: 80px; font-size: 13px; }
+  .pager a { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; border-top: 1px solid var(--rule); text-decoration: none; color: var(--fg-2); transition: color .15s, border-color .15s; }
+  .pager a:hover { color: var(--amber-text); border-color: var(--amber); }
+  .pager__next { text-align: right; }
+  @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager__next { text-align: left; } }
+</style>

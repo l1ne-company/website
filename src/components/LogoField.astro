@@ -1,0 +1,107 @@
+---
+// Live version of the mark: the eight logo bars as a slowly orbiting wireframe.
+// Plain canvas 2D (about 1 KB gzipped) instead of p5.js/WebGL. It only animates while visible
+// and draws a single still frame for prefers-reduced-motion.
+---
+<l1ne-field class="field" aria-hidden="true"><canvas></canvas></l1ne-field>
+
+<style>
+  .field { display: block; position: relative; width: 100%; height: 100%; min-height: 280px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  const HEIGHTS = [1.0, 1.4, 1.9, 2.3, 2.6, 2.2, 1.7, 1.3];
+  const W = 0.22;
+  const TILT = -0.32;
+
+  class L1neField extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const ctx = canvas.getContext('2d')!;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, raf = 0, visible = false, t = 0.9, last = 0;
+
+      const resize = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        w = this.clientWidth; h = this.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      };
+
+      const draw = () => {
+        const a = t * 0.3, ca = Math.cos(a), sa = Math.sin(a);
+        const cb = Math.cos(TILT), sb = Math.sin(TILT);
+        const s = Math.min(w, h) / 6.2, cx = w / 2, cy = h / 2 + s * 0.15;
+        const P = (x: number, y: number, z: number): [number, number] => {
+          const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+          const y2 = y * cb - z1 * sb, z2 = y * sb + z1 * cb;
+          const f = 7 / (7 + z2);
+          return [cx + x1 * f * s, cy - y2 * f * s];
+        };
+        const seg = (p: number[], q: number[]) => {
+          const A = P(p[0], p[1], p[2]), B = P(q[0], q[1], q[2]);
+          ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+        };
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineWidth = 1;
+
+        // floor grid
+        ctx.beginPath();
+        for (let i = -6; i <= 6; i++) {
+          seg([i * 0.5, -2.9, -3], [i * 0.5, -2.9, 3]);
+          seg([-3, -2.9, i * 0.5], [3, -2.9, i * 0.5]);
+        }
+        ctx.strokeStyle = 'rgba(51,89,217,.22)';
+        ctx.stroke();
+
+        // bars
+        HEIGHTS.forEach((hh, i) => {
+          const x = (i - 3.5) * 0.52, y = Math.sin(t * 0.6 + i * 0.8) * 0.12;
+          const x0 = x - W, x1 = x + W, y0 = y - hh, y1 = y + hh;
+          const top = P(x, y1, 0), bot = P(x, y0, 0);
+          const g = ctx.createLinearGradient(top[0], top[1], bot[0], bot[1]);
+          g.addColorStop(0, '#a766ff'); g.addColorStop(1, '#3d66f0');
+          ctx.beginPath();
+          for (const yy of [y0, y1]) {
+            seg([x0, yy, -W], [x1, yy, -W]); seg([x1, yy, -W], [x1, yy, W]);
+            seg([x1, yy, W], [x0, yy, W]); seg([x0, yy, W], [x0, yy, -W]);
+          }
+          for (const [xx, zz] of [[x0, -W], [x1, -W], [x1, W], [x0, W]]) seg([xx, y0, zz], [xx, y1, zz]);
+          for (let k = 1; k < 4; k++) {
+            const yy = y0 + (y1 - y0) * k / 4, xx = x0 + (x1 - x0) * k / 4;
+            seg([x0, yy, W], [x1, yy, W]); seg([xx, y0, W], [xx, y1, W]);
+          }
+          ctx.strokeStyle = g;
+          ctx.stroke();
+        });
+
+        // diagonal
+        ctx.beginPath();
+        seg([-2.5, 2.0, 0], [2.5, -1.5, 0]);
+        ctx.strokeStyle = '#f2f7ff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      };
+
+      const frame = (now: number) => {
+        t += Math.min(now - (last || now), 50) / 1000;
+        last = now;
+        draw();
+        raf = requestAnimationFrame(frame);
+      };
+      const run = () => {
+        cancelAnimationFrame(raf);
+        last = 0;
+        if (!still && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      };
+
+      new ResizeObserver(resize).observe(this);
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(this);
+      document.addEventListener('visibilitychange', run);
+    }
+  }
+  customElements.define('l1ne-field', L1neField);
+</script>

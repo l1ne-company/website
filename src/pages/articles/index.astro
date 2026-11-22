@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { getArticles } from '../../lib/articles';
+
+const articles = await getArticles();
+---
+<Base title="Articles" description="Research notes, design documents and retrospectives from L1NE.">
+  <section class="wrap head">
+    <p class="label">Articles</p>
+    <h1>Notes from the lab</h1>
+    <p class="lede">Design documents, research notes and retrospectives. We write down what we believe, what we built, and what did not work. <a class="link" href="/rss.xml">RSS</a></p>
+  </section>
+  <section class="wrap">
+    <div class="panel">
+      <div class="panel__head"><span class="tab">Index</span><span class="panel__note">{articles.length} articles</span></div>
+      <ArticleList articles={articles} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: clamp(40px, 7vw, 96px); padding-bottom: 32px; }
+  h1 { font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -.04em; line-height: 1.1; margin: 12px 0 16px; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 0; }
+</style>
