@@ -1,7 +1,47 @@
 export type Status = 'design' | 'active' | 'early' | 'archived';
+export type FieldId = 'cloud' | 'network' | 'cyber';
+
+/** What the lab is, in one sentence. The default page description. */
+export const statement =
+  'L1NE is an independent research lab from Brazil. It has no funding, and it works on problems of the internet: cloud, network and cyber.';
+
+/** Why the site looks the way it does. Two tones of display type; its hash lays the tile wall beside it. */
+export const manifesto = {
+  lead: 'Brazil taught us to build with what there is.',
+  rest: 'A promenade from two colours of stone. A wall from one tile, turned four ways. A research lab from no funding.',
+};
+
+export interface Field {
+  id: FieldId;
+  name: string;
+  question: string;
+  note: string;
+}
+
+export const fields: Field[] = [
+  {
+    id: 'cloud',
+    name: 'Cloud',
+    question: 'How should computation run?',
+    note: 'Thirty years of moving boxes around. We are working on the step after the box.',
+  },
+  {
+    id: 'network',
+    name: 'Network',
+    question: 'How should it travel?',
+    note: 'A runtime spread over many machines lives on its transport, so we are writing one from the RFCs.',
+  },
+  {
+    id: 'cyber',
+    name: 'Cyber',
+    question: 'How can it be trusted?',
+    note: 'We start with the supply chain: proving what was built, by whom, from which source.',
+  },
+];
 
 export interface Program {
   id: string;
+  field: FieldId;
   name: string;
   title: string;
   question: string;
@@ -16,6 +56,7 @@ export interface Program {
 export const programs: Program[] = [
   {
     id: 'L1-01',
+    field: 'cloud',
     name: 'l1ne',
     title: 'A language and an inverse hypervisor',
     question: 'Can a pool of machines act as one computer that runs functions, with the language, not a box, doing the isolation?',
@@ -25,27 +66,8 @@ export const programs: Program[] = [
     repo: 'https://github.com/l1ne-company/l1ne',
   },
   {
-    id: 'L1-02',
-    name: 'one-for-all',
-    title: 'Never build twice',
-    question: 'Can CI verify that a build happened instead of running it again?',
-    status: 'active',
-    state: 'Nix caching · signed build proofs',
-    stack: 'Nix · Rust',
-    repo: 'https://github.com/l1ne-company/one-for-all',
-  },
-  {
-    id: 'L1-03',
-    name: 'quic-zig',
-    title: 'QUIC from the RFCs up',
-    question: 'How small and explicit can a modern transport be when every allocation is visible?',
-    status: 'early',
-    state: 'Wire format · RFC 9000',
-    stack: 'Zig',
-    repo: 'https://github.com/l1ne-company/quic-zig',
-  },
-  {
     id: 'L1-00',
+    field: 'cloud',
     name: 'l1ne-poc',
     title: 'Containerless orchestration',
     question: 'What happens if workloads run as systemd units on NixOS, with a flake as the only source of truth?',
@@ -53,6 +75,28 @@ export const programs: Program[] = [
     state: 'Proof of concept, archived',
     stack: 'Zig · Nix',
     repo: 'https://github.com/l1ne-company/l1ne-poc',
+  },
+  {
+    id: 'L1-03',
+    field: 'network',
+    name: 'quic-zig',
+    title: 'QUIC from the RFCs up',
+    question: 'How small and explicit can a modern transport be when every allocation is visible?',
+    status: 'early',
+    state: 'Wire format · RFC 9000 · TLS, connections and streams are stubs',
+    stack: 'Zig',
+    repo: 'https://github.com/l1ne-company/quic-zig',
+  },
+  {
+    id: 'L1-02',
+    field: 'cyber',
+    name: 'one-for-all',
+    title: 'Never build twice',
+    question: 'Can CI check a signed proof that a build happened instead of running it again?',
+    status: 'active',
+    state: 'Nix caching · signed build proofs · an MVP, not yet a security boundary',
+    stack: 'Nix · Rust',
+    repo: 'https://github.com/l1ne-company/one-for-all',
   },
 ];
 

@@ -1,65 +1,102 @@
 ---
 import Base from '../layouts/Base.astro';
-import LogoField from '../components/LogoField.astro';
+import Calcadao from '../components/Calcadao.astro';
+import Azulejo from '../components/Azulejo.astro';
 import ArticleList from '../components/ArticleList.astro';
-import { programs, ladder, principles } from '../data/research';
+import { manifesto, fields, programs, ladder, principles } from '../data/research';
+import { tilePanel } from '../lib/azulejo';
 import { getArticles } from '../lib/articles';
 
 const latest = (await getArticles()).slice(0, 3);
 const statusLabel = { design: 'Design', active: 'Active', early: 'Early', archived: 'Archived' } as const;
+const wall = `${manifesto.lead} ${manifesto.rest}`;
+const { hex } = tilePanel(wall, 16);
 ---
 <Base>
-  <section class="hero wrap">
-    <div class="hero__text">
-      <p class="label">l1ne company · research lab · São Paulo</p>
-      <h1>We study how computation should run.</h1>
-      <p class="lede">
-        L1NE is a research lab with one duty: to fix cloud computing. For thirty years every layer has
-        found a smarter way to move a box around. We are working on the step after that: code that is
-        addressed by its hash, isolated by its language, and run by a pool of machines that behaves like one computer.
-      </p>
-      <p class="cta">
-        <a class="btn" href="/articles/">Read the articles</a>
-        <a class="link" href="https://github.com/l1ne-company">github.com/l1ne-company</a>
+  <section class="hero">
+    <div class="wrap">
+      <p class="label">Independent research lab · no funding · Brazil</p>
+      <h1 class="display">An independent lab for the problems of the internet. <span>Cloud, network and cyber.</span></h1>
+    </div>
+    <Calcadao />
+    <div class="wrap hero__foot">
+      <div>
+        <p class="lede">
+          L1NE is a research lab from Brazil. It is independent and it has no funding, so the work answers
+          to the problems and to nobody else. We study how computation should run, how it should travel
+          and how it can be trusted. Everything we make is open source.
+        </p>
+        <p class="cta">
+          <a class="btn" href="#research">See the research</a>
+          <a class="link" href="/articles/">Read the articles</a>
+        </p>
+      </div>
+      <p class="caption">
+        Left of the line: the wave of the Copacabana promenade, laid in Portuguese stone.
+        Right of the line: the same wave, sampled. The line is ours.
       </p>
     </div>
-    <div class="panel hero__art">
-      <div class="panel__head"><span class="tab">L1NE</span><span class="panel__note">8 bars, 1 line</span></div>
-      <div class="hero__canvas"><LogoField /></div>
+  </section>
+
+  <section class="wrap block wall">
+    <figure>
+      <Azulejo text={wall} cols={16} />
+      <figcaption>sha-256 {hex.slice(0, 32)}<wbr />{hex.slice(32)}</figcaption>
+    </figure>
+    <div class="wall__text">
+      <p class="label">From Brazil</p>
+      <p class="display wall__statement">{manifesto.lead} <span>{manifesto.rest}</span></p>
+      <p class="note">
+        Athos Bulcão drew one tile and left the masons free to turn each one as they laid it. Here a hash
+        turns them: this panel is the SHA-256 of the sentence above, two bits per tile. Change one letter and
+        the wall changes. Every program and article on this site has its own.
+      </p>
     </div>
   </section>
 
   <section id="research" class="wrap block">
-    <div class="panel">
-      <div class="panel__head">
-        <span class="tab">Research programs</span>
-        <span class="panel__note">everything is open source</span>
-      </div>
-      <table class="programs">
-        <thead>
-          <tr><th scope="col">ID</th><th scope="col">Program</th><th scope="col">Question</th><th scope="col">State</th><th scope="col">Status</th></tr>
-        </thead>
-        <tbody>
-          {programs.map((p) => (
-            <tr>
-              <td class="id">{p.id}</td>
-              <td>
-                <a class="link name" href={p.repo}>{p.name}</a>
-                <span class="sub">{p.title}</span>
-              </td>
-              <td class="q">{p.question}</td>
-              <td class="state">{p.state}<span class="sub">{p.stack}</span></td>
-              <td><span class={`status status--${p.status}`}>{statusLabel[p.status]}</span></td>
-            </tr>
+    <header class="head">
+      <p class="label">Research</p>
+      <h2 class="display">Three fields, four programs. <span>All of it in the open.</span></h2>
+    </header>
+    {fields.map((field, i) => (
+      <div class="field">
+        <header class="field__head">
+          <p class="field__n">0{i + 1}</p>
+          <h3 class="display">{field.name}</h3>
+          <p class="field__q">{field.question}</p>
+          <p class="note">{field.note}</p>
+        </header>
+        <ul class="programs">
+          {programs.filter((p) => p.field === field.id).map((p) => (
+            <li>
+              <Azulejo class="chip" text={p.repo} cols={4} count={16} />
+              <div class="program">
+                <p class="program__name">
+                  <a class="link" href={p.repo}>{p.name}</a>
+                  <span class="program__id">{p.id}</span>
+                </p>
+                <p class="program__title">{p.title}</p>
+                <p class="program__q">{p.question}</p>
+              </div>
+              <p class="program__state">
+                <span class={`status status--${p.status}`}>{statusLabel[p.status]}</span>
+                <span>{p.state}</span>
+                <span class="program__stack">{p.stack}</span>
+              </p>
+            </li>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </ul>
+      </div>
+    ))}
   </section>
 
-  <section class="wrap block split">
-    <div class="panel">
-      <div class="panel__head"><span class="tab">Thesis</span><span class="panel__note">what each layer virtualized</span></div>
+  <section class="wrap block">
+    <header class="head">
+      <p class="label">Cloud thesis</p>
+      <h2 class="display">The step after the box. <span>What each layer virtualized, and the rules of the next one.</span></h2>
+    </header>
+    <div class="thesis">
       <ol class="ladder">
         {ladder.map((step, i) => (
           <li class={i === ladder.length - 1 ? 'is-next' : undefined}>
@@ -69,9 +106,6 @@ const statusLabel = { design: 'Design', active: 'Active', early: 'Early', archiv
           </li>
         ))}
       </ol>
-    </div>
-    <div class="panel">
-      <div class="panel__head"><span class="tab">Principles</span></div>
       <dl class="principles">
         {principles.map((p) => (
           <div>
@@ -84,67 +118,87 @@ const statusLabel = { design: 'Design', active: 'Active', early: 'Early', archiv
   </section>
 
   <section class="wrap block">
-    <div class="panel">
-      <div class="panel__head">
-        <span class="tab">Latest articles</span>
-        <a class="panel__note link" href="/articles/">all articles →</a>
+    <header class="head head--row">
+      <div>
+        <p class="label">Articles</p>
+        <h2 class="display">Notes from the lab.</h2>
       </div>
-      <ArticleList articles={latest} />
-    </div>
+      <a class="link more" href="/articles/">All articles →</a>
+    </header>
+    <ArticleList articles={latest} />
   </section>
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); padding-top: clamp(40px, 7vw, 96px); align-items: stretch; }
-  h1 { font-size: clamp(30px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -.04em; margin: 16px 0 24px; font-weight: 700; text-wrap: balance; }
-  .lede { color: var(--muted); font-size: clamp(14px, 1.2vw, 16px); max-width: 62ch; margin: 0; }
-  .cta { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin: 32px 0 0; font-size: 13px; color: var(--fg-2); }
-  .btn { background: var(--amber); color: #000; font-weight: 700; padding: 8px 14px; text-decoration: none; transition: background .15s; }
-  .btn:hover { background: var(--amber-text); }
-  .hero__art { display: flex; flex-direction: column; }
-  .hero__canvas { flex: 1; min-height: 320px; background: radial-gradient(ellipse at 50% 60%, #0d1530 0%, #000 70%); }
+  .hero { padding-top: clamp(36px, 5vw, 64px); }
+  h1 { font-size: clamp(30px, 5.6vw, 76px); margin: 20px 0 clamp(28px, 4vw, 48px); max-width: 27ch; }
+  h1 span { display: block; }
+  .hero__foot { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(32px, 8vw, 128px); align-items: start; margin-top: clamp(24px, 3vw, 40px); }
+  .lede { color: var(--fg-2); font-size: clamp(14px, 1.2vw, 16px); max-width: 64ch; margin: 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin: 28px 0 0; font-size: 13px; color: var(--fg-2); }
+  .btn { background: var(--amber); color: #000; font-weight: 700; padding: 12px 18px; text-decoration: none; transition: background .15s; }
+  .btn:hover { background: #e0a93a; }
+  .caption, .note { margin: 0; color: var(--dim); font-size: 12px; line-height: 1.7; }
+  .caption { padding-left: 14px; border-left: 1px solid var(--white); max-width: 44ch; }
 
-  .block { margin-top: clamp(32px, 5vw, 56px); }
+  .block { margin-top: clamp(88px, 11vw, 144px); }
+  .head { margin-bottom: clamp(32px, 4vw, 56px); }
+  .head--row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  h2 { font-size: clamp(24px, 3.3vw, 44px); margin-top: 12px; max-width: 26ch; }
+  .more { font-size: 13px; color: var(--fg-2); white-space: nowrap; padding: 8px 0; }
 
-  .programs { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .programs th { text-align: left; font-weight: 400; color: var(--amber-text); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
-  .programs td { padding: 14px; vertical-align: top; border-bottom: 1px solid var(--rule-soft); }
-  .programs tr:last-child td { border-bottom: 0; }
-  .programs tbody tr { transition: background .15s; }
-  .programs tbody tr:hover { background: var(--strip); }
-  .id { color: var(--navy-fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .name { font-weight: 700; color: var(--fg); }
-  .sub { display: block; color: var(--dim); font-size: 12px; margin-top: 2px; }
-  .q { color: var(--fg-2); max-width: 52ch; }
-  .state { color: var(--muted); white-space: nowrap; }
+  /* ── The wall ── */
+  .wall { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; font-size: 11px; line-height: 1.6; color: var(--dim); overflow-wrap: anywhere; }
+  .wall__statement { font-size: clamp(22px, 2.5vw, 34px); line-height: 1.12; letter-spacing: -.045em; margin: 14px 0 28px; }
+  .wall .note { max-width: 58ch; }
 
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 24px); }
-  .ladder { list-style: none; margin: 0; padding: 8px 0; counter-reset: s; }
-  .ladder li { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; padding: 10px 14px; counter-increment: s; }
-  .ladder li::before { content: counter(s, decimal-leading-zero); color: var(--dim); grid-row: span 3; font-size: 12px; }
+  /* ── Research ── */
+  .field { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(32px, 6vw, 96px); padding: clamp(28px, 3.5vw, 48px) 0; border-top: 1px solid var(--rule); }
+  .field__n { margin: 0; font-size: 11px; color: var(--amber-text); letter-spacing: .08em; }
+  h3 { font-size: clamp(30px, 4vw, 52px); margin: 6px 0 14px; }
+  .field__q { margin: 0 0 8px; color: var(--fg); font-size: 15px; }
+  .field .note { max-width: 40ch; }
+
+  .programs { list-style: none; margin: 0; padding: 0; }
+  .programs li { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 200px); gap: 8px 20px; align-items: start; }
+  .programs li + li { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--rule-soft); }
+  .program p { margin: 0; }
+  .program__name { font-size: 16px; font-weight: 700; color: var(--fg); }
+  .program__id { margin-left: 10px; font-size: 11px; font-weight: 400; color: var(--dim); letter-spacing: .06em; }
+  .program__title { color: var(--muted); font-size: 13px; }
+  .program p.program__q { margin-top: 10px; color: var(--fg-2); max-width: 52ch; }
+  .program__state { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .program__stack { color: var(--dim); }
+
+  /* ── Thesis ── */
+  .thesis { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 clamp(32px, 6vw, 96px); align-items: start; }
+  .ladder { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .ladder li { display: grid; grid-template-columns: 32px 1fr; column-gap: 8px; padding: 12px 0; counter-increment: s; border-top: 1px solid var(--rule-soft); }
+  .ladder li::before { content: counter(s, decimal-leading-zero); color: var(--dim); grid-row: span 3; font-size: 11px; line-height: 2; }
   .ladder__era { color: var(--fg); font-weight: 700; }
   .ladder__v { color: var(--muted); font-size: 13px; }
   .ladder__unit { color: var(--dim); font-size: 12px; }
-  .ladder li.is-next { background: linear-gradient(90deg, #1a0d2e, transparent); border-left: 2px solid var(--purple); padding-left: 12px; }
+  .ladder li.is-next { border-top-color: var(--purple); }
+  .ladder, .principles { border-bottom: 1px solid var(--rule-soft); }
   .is-next .ladder__era { color: #b98cf0; }
   .is-next .ladder__unit { color: var(--white); }
 
-  .principles { margin: 0; padding: 8px 0; }
-  .principles > div { padding: 10px 14px; }
-  .principles > div + div { border-top: 1px solid var(--rule-soft); }
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 3vw, 48px); margin: 0; }
+  .principles > div { padding: 16px 0 20px; border-top: 1px solid var(--rule-soft); }
   dt { color: var(--fg); font-weight: 700; font-size: 13px; }
   .pid { color: var(--amber-text); font-weight: 400; margin-right: 10px; font-size: 11px; }
-  dd { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  dd { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 
   @media (max-width: 900px) {
-    .hero, .split { grid-template-columns: 1fr; }
-    .hero__canvas { min-height: 260px; }
-    .programs thead { display: none; }
-    .programs, .programs tbody, .programs tr, .programs td { display: block; }
-    .programs tr { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; padding: 14px; border-bottom: 1px solid var(--rule-soft); }
-    .programs td { padding: 0; border: 0; }
-    .programs td.q { grid-column: 1 / -1; }
-    .programs td.state { grid-column: 1 / -1; white-space: normal; }
-    .programs td:last-child { grid-row: 1; grid-column: 3; }
+    .hero__foot, .wall, .field, .thesis { grid-template-columns: minmax(0, 1fr); }
+    .wall__text { order: -1; }
+    .thesis { row-gap: 40px; }
+    .programs li { grid-template-columns: 44px minmax(0, 1fr); }
+    .program__state { grid-column: 2; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+  }
+  @media (max-width: 560px) {
+    .principles { grid-template-columns: 1fr; }
   }
 </style>

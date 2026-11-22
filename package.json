@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "L1NE, a research lab. l1ne company has one duty: to fix cloud computing.",
+  "description": "L1NE, an independent research lab from Brazil working on problems of the internet: cloud, network and cyber.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

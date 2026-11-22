@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import { statement } from '../data/research';
+import { stripBand } from '../lib/calcadao';
 
 interface Props {
   title?: string;
@@ -9,14 +11,10 @@ interface Props {
   published?: Date;
 }
 
-const {
-  title,
-  description = 'L1NE is a research lab. We study how computation should run: content-addressed, effect-typed, reproducible by construction.',
-  type = 'website',
-  published,
-} = Astro.props;
+const { title, description = statement, type = 'website', published } = Astro.props;
 
-const fullTitle = title ? `${title} — L1NE` : 'L1NE — a research lab';
+const siteTitle = 'L1NE — an independent research lab';
+const fullTitle = title ? `${title} — L1NE` : siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const path = Astro.url.pathname;
@@ -42,7 +40,7 @@ const nav = [
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="L1NE" />
-    <meta property="og:title" content={title ?? 'L1NE — a research lab'} />
+    <meta property="og:title" content={title ?? siteTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
@@ -59,7 +57,7 @@ const nav = [
         <a class="brand" href="/" aria-label="L1NE home">
           <Logo size={22} />
           <span class="brand__name">L1NE</span>
-          <span class="brand__sub">research lab</span>
+          <span class="brand__sub">independent research lab</span>
         </a>
         <nav aria-label="Primary">
           {nav.map(({ href, label }) => (
@@ -69,16 +67,25 @@ const nav = [
       </div>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site-foot wrap">
-      <div class="site-foot__row">
-        <a class="link" href="/">l1ne company</a>
-        <span class="site-foot__rule" aria-hidden="true"></span>
-        <a class="link" href="/articles/">articles</a>
-        <a class="link" href="/rss.xml">rss</a>
-        <a class="link" href="https://github.com/l1ne-company">github</a>
-        <a class="link" href="mailto:rafael.coutinho@l1ne.company">contact</a>
+    <footer class="site-foot">
+      <!-- One band of the promenade, repeated: the page ends where the hero began. -->
+      <svg class="orla" width="100%" height="44" aria-hidden="true">
+        <defs>
+          <pattern id="orla" width="240" height="100" patternUnits="userSpaceOnUse" patternTransform="scale(.44)">
+            <path d={stripBand()} transform="translate(0 30)" fill="#e9e2d0" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#orla)" />
+      </svg>
+      <div class="wrap site-foot__row">
+        <p class="site-foot__meta">L1NE · São Paulo, Brazil<br />Independent. No funding. Open source.</p>
+        <p class="site-foot__links">
+          <a class="link" href="/articles/">articles</a>
+          <a class="link" href="/rss.xml">rss</a>
+          <a class="link" href="https://github.com/l1ne-company">github</a>
+          <a class="link" href="mailto:rafael.coutinho@l1ne.company">contact</a>
+        </p>
       </div>
-      <p class="site-foot__meta">São Paulo, Brazil · one duty: to fix cloud computing</p>
     </footer>
   </body>
 </html>
@@ -91,18 +98,14 @@ const nav = [
   .brand__name { font-weight: 700; font-size: 16px; letter-spacing: -.02em; color: var(--fg); }
   .brand__sub { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
   nav { display: flex; gap: clamp(14px, 3vw, 28px); font-size: 13px; }
-  nav a { color: var(--muted); text-decoration: none; transition: color .15s; }
+  nav a { color: var(--muted); text-decoration: none; padding: 12px 0; transition: color .15s; }
   nav a:hover, nav a[aria-current='page'] { color: var(--amber-text); }
-  @media (max-width: 520px) { .brand__sub { display: none; } }
+  @media (max-width: 620px) { .brand__sub { display: none; } }
 
-  .site-foot { margin-top: clamp(64px, 10vw, 120px); padding-bottom: 40px; font-size: 13px; }
-  .site-foot__row { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); color: var(--fg-2); }
-  .site-foot__row a { text-decoration-color: transparent; }
-  .site-foot__row a:hover { text-decoration-color: currentColor; }
-  .site-foot__rule { flex: 1; height: 1px; background: var(--rule); }
-  .site-foot__meta { margin: 12px 0 0; color: var(--dim); font-size: 12px; }
-  @media (max-width: 520px) {
-    .site-foot__row { flex-wrap: wrap; }
-    .site-foot__rule { flex-basis: 100%; order: 1; }
-  }
+  .site-foot { margin-top: clamp(80px, 12vw, 160px); padding-bottom: 40px; font-size: 13px; }
+  .site-foot__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-top: 28px; }
+  .site-foot__meta { margin: 0; color: var(--dim); font-size: 12px; }
+  .site-foot__links { display: flex; flex-wrap: wrap; gap: 4px clamp(14px, 2vw, 24px); margin: 0; color: var(--fg-2); }
+  .site-foot__links a { padding: 8px 0; text-decoration-color: transparent; }
+  .site-foot__links a:hover { text-decoration-color: currentColor; }
 </style>

@@ -13,20 +13,21 @@
   --strip: #130f04;
   --rule: #352b19;
   --rule-soft: #1d170c;
+  /* Portuguese stone: the light of the pavement and of the tile panels */
+  --stone: #e9e2d0;
   /* text */
   --fg: #ededed;
   --fg-2: #cfcfcf;
   --muted: #a4a4a4;
-  --dim: #6b6457;
+  --dim: #8f8778;
+  /* Second tone of display type. Too dark for small text. */
+  --faint: #6b6457;
   /* brand */
   --amber: #c79325;
   --amber-text: #d79326;
   --purple: #944de6;
   --blue: #3359d9;
   --white: #f2f7ff;
-  --navy: #021b44;
-  --navy-2: #06142e;
-  --navy-fg: #97aed4;
 
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -63,24 +64,15 @@ a { color: inherit; }
 }
 .link:hover { text-decoration-color: currentColor; }
 
-/* ── Panels: amber tab on a dark sepia strip, as in the control-room UI ── */
-.panel { border: 1px solid var(--rule); background: var(--bg); }
-.panel__head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 28px; background: var(--strip); border-bottom: 1px solid var(--rule);
-  margin: -1px -1px 0;
-}
-.tab {
-  display: inline-flex; align-items: center; align-self: stretch;
-  padding: 2px 8px; background: var(--amber); color: #000;
-  font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase;
-}
-.panel__note { padding: 0 10px; font-size: 11px; color: var(--dim); font-style: italic; text-align: right; }
-.label { font-size: 11px; color: var(--amber-text); text-transform: uppercase; letter-spacing: .06em; }
+.label { margin: 0; font-size: 11px; line-height: 1.6; color: var(--amber-text); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Display type: large mono set tight, with a second, darker tone for the part that follows. */
+.display { margin: 0; font-weight: 500; line-height: 1.02; letter-spacing: -.055em; word-spacing: -.14em; text-wrap: balance; }
+.display span, .display em { color: var(--faint); font-style: normal; }
 
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 .status::before { content: ''; width: 6px; height: 6px; background: currentColor; }
-.status--design { color: var(--purple); }
+.status--design { color: #b98cf0; }
 .status--active { color: #57ff7a; }
 .status--early { color: #7f9cf5; }
 .status--archived { color: var(--dim); }

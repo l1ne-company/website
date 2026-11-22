@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Azulejo from '../../components/Azulejo.astro';
+import { tilePanel } from '../../lib/azulejo';
 import { getArticles } from '../../lib/articles';
 import { formatDate } from '../../lib/date';
 
@@ -18,10 +20,17 @@ const { Content } = await render(article);
 const { title, description, author, date, program } = article.data;
 const words = article.body?.split(/\s+/).length ?? 0;
 const minutes = Math.max(1, Math.round(words / 220));
+// The article's own tile panel: the SHA-256 of its Markdown source.
+const source = article.body ?? article.id;
+const { hex } = tilePanel(source, 32);
 ---
 <Base title={title} description={description} type="article" published={date}>
   <article class="article wrap">
     <a class="back link" href="/articles/">← Articles</a>
+    <figure>
+      <Azulejo text={source} cols={32} />
+      <figcaption>sha-256 {hex.slice(0, 16)}… · two bits per tile</figcaption>
+    </figure>
     <header>
       <h1>{title}</h1>
       <p class="byline">{author}</p>
@@ -45,7 +54,9 @@ const minutes = Math.max(1, Math.round(words / 220));
 <style>
   /* Single centered column after superlogical.com/updates: two-tone title, mono meta, 60ch body. */
   .article { --col: 660px; padding-top: clamp(40px, 7vw, 96px); container-type: inline-size; }
-  .back { display: block; max-width: var(--col); margin: 0 auto 40px; font-size: 13px; color: var(--muted); }
+  .back { display: block; max-width: var(--col); margin: 0 auto 32px; font-size: 13px; color: var(--muted); }
+  figure { max-width: var(--col); margin: 0 auto clamp(32px, 5vw, 56px); }
+  figcaption { margin-top: 10px; font-size: 11px; color: var(--dim); letter-spacing: .02em; }
   header { max-width: var(--col); margin: 0 auto; }
   h1, .byline { font-family: var(--sans); font-weight: 500; font-size: max(27px, min(1.5vw + .5rem, 2.75rem)); line-height: 1.15; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
   .byline { color: var(--dim); }
