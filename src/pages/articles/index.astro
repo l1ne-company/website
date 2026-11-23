@@ -5,22 +5,18 @@ import { getArticles } from '../../lib/articles';
 
 const articles = await getArticles();
 ---
-<Base title="Articles" description="Research notes, design documents and retrospectives from L1NE, an independent research lab working on cloud, network and cyber.">
-  <section class="wrap head">
+<Base
+  title="Articles"
+  description="Research notes, design documents and retrospectives from L1NE, an independent research lab working on cloud, network and cyber."
+  themeColor="#e09b1b"
+>
+  <section class="index">
     <p class="label">Articles · {articles.length}</p>
-    <h1 class="display">Notes from the lab. <span>What we believe, what we built and what did not work.</span></h1>
-    <p class="lede">
-      Design documents, research notes and retrospectives. The tile beside each article is the start of the
-      SHA-256 of its text. <a class="link" href="/rss.xml">RSS</a>
-    </p>
+    <h1 class="giant">Notes <br class="m" />from <br class="m" />the lab.</h1>
+    <p class="index__sub">What we believe, what we built and what did not work.</p>
+    <p class="index__lede">Design documents, research notes and retrospectives. The figure beside each article is drawn from the SHA-256 of its text. <a href="/rss.xml">RSS</a></p>
   </section>
-  <section class="wrap">
+  <section class="notes">
     <ArticleList articles={articles} />
   </section>
 </Base>
-
-<style>
-  .head { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(32px, 4vw, 56px); }
-  h1 { font-size: clamp(28px, 4.4vw, 60px); margin: 20px 0 24px; max-width: 30ch; }
-  .lede { color: var(--muted); max-width: 62ch; margin: 0; }
-</style>

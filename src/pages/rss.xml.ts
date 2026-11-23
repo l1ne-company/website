@@ -6,7 +6,7 @@ export async function GET(context: APIContext) {
   const articles = await getArticles();
   return rss({
     title: 'L1NE articles',
-    description: 'Research notes, design documents and retrospectives from L1NE, a research lab.',
+    description: 'Research notes, design documents and retrospectives from L1NE, an independent research lab.',
     site: context.site!,
     items: articles.map(({ id, data }) => ({
       title: data.title,

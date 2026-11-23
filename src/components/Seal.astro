@@ -1,0 +1,16 @@
+---
+// The seal of a text: its SHA-256 drawn four times around a centre, in the current colour.
+// See src/lib/seal.ts.
+import { seal } from '../lib/seal';
+
+interface Props { text: string }
+const { quadrant, centre } = seal(Astro.props.text);
+---
+<svg class="seal" viewBox="-50 -50 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="3.8">
+    {[0, 90, 180, 270].map((turn) => <path d={quadrant} transform={turn ? `rotate(${turn})` : undefined} />)}
+  </g>
+  {centre < 2
+    ? <circle r={centre ? 5.5 : 4} fill="currentColor" />
+    : <circle r={centre === 2 ? 4.5 : 3} fill="none" stroke="currentColor" stroke-width={centre === 2 ? 2.4 : 5} />}
+</svg>

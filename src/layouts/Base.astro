@@ -2,27 +2,26 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { statement } from '../data/research';
-import { stripBand } from '../lib/calcadao';
+import { PAVEMENT } from '../lib/ipanema';
 
 interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
   published?: Date;
+  /** Browser chrome colour: the ground of the first panel. */
+  themeColor?: string;
+  /** `reading` puts the page on light paper (article pages). */
+  bodyClass?: string;
 }
 
-const { title, description = statement, type = 'website', published } = Astro.props;
+const { title, description = statement, type = 'website', published, themeColor = '#f1602e', bodyClass } = Astro.props;
 
 const siteTitle = 'L1NE — an independent research lab';
 const fullTitle = title ? `${title} — L1NE` : siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
-const path = Astro.url.pathname;
-const nav = [
-  { href: '/#research', label: 'Research' },
-  { href: '/articles/', label: 'Articles' },
-  { href: 'https://github.com/l1ne-company', label: 'GitHub' },
-];
+const museum = 'https://museuimagensdoinconsciente.org.br/';
 ---
 <!doctype html>
 <html lang="en">
@@ -34,10 +33,10 @@ const nav = [
     <link rel="canonical" href={canonical} />
     <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icon.png" type="image/png" sizes="any" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="alternate" type="application/rss+xml" title="L1NE articles" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content={themeColor} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="L1NE" />
     <meta property="og:title" content={title ?? siteTitle} />
@@ -50,62 +49,36 @@ const nav = [
     <meta name="twitter:card" content="summary_large_image" />
     {import.meta.env.PROD && <script defer src="/_vercel/insights/script.js"></script>}
   </head>
-  <body>
-    <a class="skip sr-only" href="#main">Skip to content</a>
-    <header class="site-head">
-      <div class="wrap site-head__row">
-        <a class="brand" href="/" aria-label="L1NE home">
-          <Logo size={22} />
-          <span class="brand__name">L1NE</span>
-          <span class="brand__sub">independent research lab</span>
-        </a>
-        <nav aria-label="Primary">
-          {nav.map(({ href, label }) => (
-            <a href={href} aria-current={path.startsWith(href) && href.startsWith('/a') ? 'page' : undefined}>{label}</a>
-          ))}
-        </nav>
-      </div>
+  <!-- The pavement tile is defined once and used by the hero and the footer. -->
+  <body class={bodyClass} style={`--pavement:${PAVEMENT}`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="bar__brand" href="/" aria-label="L1NE home"><Logo id="bar-mark" /><span>L1NE</span></a>
+      <p class="bar__say">Independent research lab<span> · no funding · Brazil</span></p>
+      <nav class="bar__nav" aria-label="Primary">
+        <a href="/#research">Research</a><a href="/articles/">Articles</a><a href="https://github.com/l1ne-company">GitHub</a>
+      </nav>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site-foot">
-      <!-- One band of the promenade, repeated: the page ends where the hero began. -->
-      <svg class="orla" width="100%" height="44" aria-hidden="true">
-        <defs>
-          <pattern id="orla" width="240" height="100" patternUnits="userSpaceOnUse" patternTransform="scale(.44)">
-            <path d={stripBand()} transform="translate(0 30)" fill="#e9e2d0" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#orla)" />
-      </svg>
-      <div class="wrap site-foot__row">
-        <p class="site-foot__meta">L1NE · São Paulo, Brazil<br />Independent. No funding. Open source.</p>
-        <p class="site-foot__links">
-          <a class="link" href="/articles/">articles</a>
-          <a class="link" href="/rss.xml">rss</a>
-          <a class="link" href="https://github.com/l1ne-company">github</a>
-          <a class="link" href="mailto:rafael.coutinho@l1ne.company">contact</a>
+    <footer class="foot">
+      <!-- One course of the Ipanema pavement: the page ends on the promenade it began on. -->
+      <div class="orla"></div>
+      <div class="foot__row">
+        <p>L1NE · São Paulo, Brazil<br />Independent. No funding. Open source.</p>
+        <p>The colours are sampled from paintings by Adelina Gomes, Fernando Diniz and Carlos Pertuis, artists of the <a href={museum}>Museu de Imagens do Inconsciente</a>.</p>
+        <p class="foot__links">
+          <a href="/articles/">articles</a><a href="/rss.xml">rss</a><a href="https://github.com/l1ne-company">github</a><a href="mailto:rafael.coutinho@l1ne.company">contact</a>
         </p>
       </div>
     </footer>
+    <script>
+      // The page's only script. Animations are paused by default; this runs each one only
+      // while its block is on screen, and pauses everything while the tab is hidden.
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) e.target.classList.toggle('live', e.isIntersecting);
+      });
+      document.querySelectorAll('[data-live]').forEach((el) => io.observe(el));
+      document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('away', document.hidden));
+    </script>
   </body>
 </html>
-
-<style>
-  .skip:focus { position: fixed; left: 8px; top: 8px; width: auto; height: auto; clip: auto; padding: 4px 8px; background: var(--amber); color: #000; z-index: 10; }
-  .site-head { border-bottom: 1px solid var(--rule-soft); }
-  .site-head__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand__name { font-weight: 700; font-size: 16px; letter-spacing: -.02em; color: var(--fg); }
-  .brand__sub { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
-  nav { display: flex; gap: clamp(14px, 3vw, 28px); font-size: 13px; }
-  nav a { color: var(--muted); text-decoration: none; padding: 12px 0; transition: color .15s; }
-  nav a:hover, nav a[aria-current='page'] { color: var(--amber-text); }
-  @media (max-width: 620px) { .brand__sub { display: none; } }
-
-  .site-foot { margin-top: clamp(80px, 12vw, 160px); padding-bottom: 40px; font-size: 13px; }
-  .site-foot__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-top: 28px; }
-  .site-foot__meta { margin: 0; color: var(--dim); font-size: 12px; }
-  .site-foot__links { display: flex; flex-wrap: wrap; gap: 4px clamp(14px, 2vw, 24px); margin: 0; color: var(--fg-2); }
-  .site-foot__links a { padding: 8px 0; text-decoration-color: transparent; }
-  .site-foot__links a:hover { text-decoration-color: currentColor; }
-</style>

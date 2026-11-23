@@ -1,7 +1,7 @@
 ---
 title: Why we deleted our orchestrator
 description: Our first bet was containerless orchestration with Nix flakes and systemd. A retrospective on what it taught us, and why we started over with a language.
-date: 2026-05-07
+date: 2026-06-30
 program: retrospective
 ---
 

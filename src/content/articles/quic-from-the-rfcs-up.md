@@ -7,7 +7,7 @@ program: quic-zig
 
 A distributed runtime spends its life on the network, so we want to understand the transport underneath it. quic-zig is a QUIC implementation in Zig that we are writing from the specifications, with no dependencies and every allocation passed in explicitly.
 
-It is early. The wire format is coming together: variable-length integers, long and short packet headers, header parsing, and all thirty frame types from RFC 9000 section 12.4. TLS, connections and streams are still stubs.
+It is early. Part of the wire format works: variable-length integers, long and short packet headers, and header parsing. The frame types of RFC 9000 section 12.4 are declared, but only PING and PADDING are serialized so far. Version negotiation and Retry packets, TLS, connections and streams are still stubs.
 
 ## The smallest piece: a varint
 

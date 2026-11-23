@@ -1,19 +1,15 @@
 ---
-// The L1NE mark: eight bars (blue base → purple top) crossed by a white diagonal,
-// drawn from the same geometry as the original raymarched logo shader.
-interface Props { size?: number; class?: string }
-const { size = 24, class: className } = Astro.props;
-const heights = [1.0, 1.4, 1.9, 2.3, 2.6, 2.2, 1.7, 1.3];
+// The L1NE mark: twelve bars, purple at the top and blue at the baseline, with the three cuts
+// drawn as one white line. Size it from CSS; `id` must be unique on the page (gradient reference).
+import { VIEW, GRADIENT, PURPLE, BLUE, body, caps, zigzag } from '../lib/mark';
+
+interface Props { id: string; class?: string }
+const { id, class: className } = Astro.props;
 ---
-<svg class={className} width={size} height={size} viewBox="-2.7 -2.8 5.4 5.6" aria-hidden="true">
-  <defs>
-    <linearGradient id="l1ne-bar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#944de6" />
-      <stop offset="1" stop-color="#3359d9" />
-    </linearGradient>
-  </defs>
-  {heights.map((h, i) => (
-    <rect x={(i - 3.5) * 0.52 - 0.22} y={-h} width="0.44" height={2 * h} fill="url(#l1ne-bar)" />
-  ))}
-  <line x1="-2.5" y1="-2" x2="2.5" y2="1.5" stroke="#f2f7ff" stroke-width="0.14" stroke-linecap="round" />
+<svg class={className} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} aria-hidden="true">
+  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={GRADIENT.x1} y1={GRADIENT.y1} x2={GRADIENT.x2} y2={GRADIENT.y2}>
+    <stop stop-color={PURPLE} /><stop offset=".6" stop-color={GRADIENT.mid} /><stop offset="1" stop-color={BLUE} />
+  </linearGradient>
+  <path d={body + caps} fill={`url(#${id})`} />
+  <path d={zigzag} fill="none" stroke="#f2f7ff" stroke-width="2.2" />
 </svg>

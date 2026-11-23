@@ -1,51 +1,22 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Azulejo from './Azulejo.astro';
+import Seal from './Seal.astro';
+import { colourOf } from '../data/research';
 import { formatDate } from '../lib/date';
 
 interface Props { articles: CollectionEntry<'articles'>[] }
 const { articles } = Astro.props;
 ---
-<ol class="list">
-  {articles.map(({ id, data, body }) => (
+<ol class="rows">
+  {articles.map(({ id, body, data }) => (
     <li>
-      <a class="row" href={`/articles/${id}/`}>
-        <Azulejo class="chip" text={body ?? id} cols={4} count={16} />
-        <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
-        <span class="title">
-          <span class="title__main">{data.title}</span>
-          <span class="title__desc">{data.description}</span>
-        </span>
-        <span class="program">{data.program}</span>
-        <span class="arrow" aria-hidden="true">→</span>
+      <a class={`row row--${colourOf(data.program)}`} href={`/articles/${id}/`}>
+        <span class="row__seal"><Seal text={body ?? id} /></span>
+        <span class="row__meta"><time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time><span>{data.program}</span></span>
+        <span class="row__title">{data.title}</span>
+        <span class="row__desc">{data.description}</span>
+        <span class="row__go" aria-hidden="true">→</span>
       </a>
     </li>
   ))}
 </ol>
-
-<style>
-  .list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
-  li { border-top: 1px solid var(--rule); }
-  .row {
-    display: grid; grid-template-columns: 48px 132px minmax(0, 1fr) 96px 20px; gap: 8px 24px; align-items: start;
-    padding: 22px 0; text-decoration: none; transition: background .15s;
-  }
-  .row:hover { background: var(--strip); }
-  time, .program { font-size: 11px; line-height: 2; text-transform: uppercase; letter-spacing: .06em; }
-  time { color: var(--dim); font-variant-numeric: tabular-nums; }
-  .title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .title__main { color: var(--fg); font-size: 16px; font-weight: 500; letter-spacing: -.02em; transition: color .15s; }
-  .title__desc { color: var(--muted); font-size: 13px; max-width: 72ch; }
-  .program { color: var(--amber-text); white-space: nowrap; }
-  .arrow { color: var(--dim); transition: color .15s, transform .15s; }
-  .row:hover .title__main { color: var(--amber-text); }
-  .row:hover .arrow { color: var(--amber-text); transform: translateX(3px); }
-  @media (max-width: 760px) {
-    .row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 14px; padding: 18px 0; }
-    .chip { grid-row: 1 / span 2; }
-    time { grid-column: 2; grid-row: 1; }
-    .program { grid-column: 3; grid-row: 1; }
-    .title { grid-column: 2 / -1; }
-    .arrow { display: none; }
-  }
-</style>
