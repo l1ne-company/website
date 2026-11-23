@@ -1,18 +1,27 @@
 ---
-// Hero artwork: the L1NE mark at sunset, in front of an ochre sun. The pavement it stands on is
-// drawn by the hero itself. The caps are their own SVG layer, so lifting them repaints nothing else.
+// Hero artwork: the L1NE mark at sunset, set like a 1994 landscape render. Behind it a posterised sun,
+// Dois Irmãos as a low-poly mountain and the sun's glitter on the sea; under it its reflection in the
+// floor. The sky, the sea and the floor are drawn by the hero itself. The caps are their own SVG layer,
+// so lifting them repaints nothing else.
 import { VIEW, GRADIENT, PURPLE, BLUE, body, caps, zigzag } from '../lib/mark';
 
 const viewBox = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
 ---
 <div class="scene" data-live aria-hidden="true">
   <div class="sun"></div>
+  <!-- Morro Dois Irmãos as seen from Ipanema: the taller brother on the left. Shade is forest, light is leaf. -->
+  <svg class="irmaos" viewBox="0 0 200 100" preserveAspectRatio="none">
+    <path fill="#254f2d" d="M0 100l20-9 30-12 22-25 18-38 10-6 8 6 10 24 6 6 10-16 8-3 8 6 14 29 18 22 18 16z" />
+    <path fill="#5b905a" d="M100 10l8 6 10 24 6 6-10 26 4 28H98l8-40zM142 27l8 6 14 29 18 22 18 16h-44l10-26-14-25z" />
+  </svg>
+  <div class="glint"></div>
   <svg class="mark" viewBox={viewBox}>
     <linearGradient id="scene-mark" gradientUnits="userSpaceOnUse" x1={GRADIENT.x1} y1={GRADIENT.y1} x2={GRADIENT.x2} y2={GRADIENT.y2}>
       <stop stop-color={PURPLE} /><stop offset=".6" stop-color={GRADIENT.mid} /><stop offset="1" stop-color={BLUE} />
     </linearGradient>
-    <path d={body} fill="url(#scene-mark)" />
+    <path id="scene-body" d={body} fill="url(#scene-mark)" />
     <path d={zigzag} fill="none" stroke="#f2f7ff" stroke-width="2.2" />
   </svg>
   <svg class="mark caps" viewBox={viewBox}><path d={caps} fill={PURPLE} /></svg>
+  <svg class="mark echo" viewBox={viewBox}><use href="#scene-body" /></svg>
 </div>

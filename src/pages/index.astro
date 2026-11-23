@@ -15,12 +15,15 @@ const museum = 'https://museuimagensdoinconsciente.org.br/';
 ---
 <Base>
   <section class="hero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true"></div>
     <h1 class="giant">An <br class="m" />independent <br class="m" />lab <br class="d" />for the <br class="m" />problems <br class="d" />of <br class="m" />the internet.</h1>
     <div class="hero__body">
       <div class="hero__text">
         <p class="lede">L1NE is a research lab from Brazil, independent and without funding. We work on three questions about the internet: how computation should run, how it should travel and how it can be trusted. Everything we make is open source.</p>
         <p class="cta"><a class="btn" href="#research">See the research</a><a class="link" href="/articles/">Read the articles</a></p>
-        <p class="caption">The ground is the Ipanema promenade, drawn in 1965 by Renato Primavera Marinho: a wave made of right angles, in two colours of stone. On it, our mark at sunset.</p>
+        <p class="caption">The ground is the Ipanema promenade, drawn in 1965 by Renato Primavera Marinho: a wave made of right angles, in two colours of stone. On it, our mark at sunset, with Dois Irmãos behind.</p>
+        <p class="label stats">6 objects · 0 polygons · rendered by your browser</p>
       </div>
       <Scene />
     </div>
@@ -74,9 +77,10 @@ const museum = 'https://museuimagensdoinconsciente.org.br/';
       <Mandala text={statement} />
     </div>
     <div class="swatches">
+      <p class="label">Materials lab · {palette.length} colours</p>
       <p class="swatches__say">The colours of this site are theirs. We sampled them from paintings by three artists of the <a href={museum}>Museu de Imagens do Inconsciente</a>, which Nise da Silveira founded in 1952. Emygdio de Barros, Raphael Domingues, Octávio Ignácio and many others painted beside them.</p>
       <ul>
-        {palette.map((c) => <li class={`sw sw--${c.name}`}><b>{c.name}</b><span>{c.hex}</span><span>{c.by}</span></li>)}
+        {palette.map((c) => <li class={`sw sw--${c.name}`} style={`--c:${c.hex}`}><b>{c.name}</b><span>{c.hex}</span><span>{c.by}</span></li>)}
       </ul>
     </div>
   </section>
