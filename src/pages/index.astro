@@ -1,17 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Scene from '../components/Scene.astro';
-import Mandala from '../components/Mandala.astro';
-import Seal from '../components/Seal.astro';
-import ArticleList from '../components/ArticleList.astro';
-import { statement, manifesto, fields, programs, ladder, ladderColours, principles, palette } from '../data/research';
-import { getArticles } from '../lib/articles';
-
-const latest = (await getArticles()).slice(0, 3);
-const statusLabel = { design: 'Design', active: 'Active', early: 'Early', archived: 'Archived' } as const;
-// Status is a word and a square, not a colour: filled, half filled or empty.
-const statusFill = { design: 'half', active: 'full', early: 'half', archived: 'empty' } as const;
-const museum = 'https://museuimagensdoinconsciente.org.br/';
+import { statement, fields, direction } from '../data/research';
 ---
 <Base>
   <section class="hero">
@@ -20,99 +10,38 @@ const museum = 'https://museuimagensdoinconsciente.org.br/';
     <h1 class="giant">An <br class="m" />independent <br class="m" />lab <br class="d" />for the <br class="m" />problems <br class="d" />of <br class="m" />the internet.</h1>
     <div class="hero__body">
       <div class="hero__text">
-        <p class="lede">L1NE is a research lab from Brazil, independent and without funding. We work on three questions about the internet: how computation should run, how it should travel and how it can be trusted. Everything we make is open source.</p>
-        <p class="cta"><a class="btn" href="#research">See the research</a><a class="link" href="/articles/">Read the articles</a></p>
-        <p class="caption">The ground is the Ipanema promenade, drawn in 1965 by Renato Primavera Marinho: a wave made of right angles, in two colours of stone. On it, our mark at sunset, with Dois Irmãos behind.</p>
-        <p class="label stats">6 objects · 0 polygons · rendered by your browser</p>
+        <p class="lede">{statement}</p>
+        <p class="cta"><a class="btn" href="#research">See the research</a></p>
       </div>
       <Scene />
     </div>
     <div class="pave" data-live aria-hidden="true"><div></div></div>
   </section>
 
+  <section class="road">
+    <p class="label">Where we're going</p>
+    <h2 class="giant">{direction.vision}</h2>
+    <p class="road__sub">{direction.visionRest}</p>
+    <dl class="road__now">
+      <div><dt class="label">Today</dt><dd>{direction.today}</dd></div>
+      <div><dt class="label">One day</dt><dd>{direction.oneDay}</dd></div>
+    </dl>
+  </section>
+
   <section id="research" class="research">
     <header class="strip">
       <p class="strip__label">Research</p>
-      <h2 class="strip__say">Three fields, four programs. All of it in the open.</h2>
+      <h2 class="strip__say">Three questions about the internet.</h2>
       <p class="strip__more"><a href="https://github.com/l1ne-company">github.com/l1ne-company →</a></p>
     </header>
     <div class="fields">
-      {fields.map((field, i) => {
-        const own = programs.filter((p) => p.field === field.id);
-        return (
-          <article class={`field field--${field.colour}`}>
-            <p class="field__top"><span>{String(i + 1).padStart(2, '0')}</span><span>{own.length} {own.length === 1 ? 'program' : 'programs'}</span></p>
-            <h3 class="giant">{field.name}</h3>
-            <p class="field__q">{field.question}</p>
-            <p class="field__note">{field.note}</p>
-            <ul class="programs">
-              {own.map((p) => (
-                <li>
-                  <p class="program__head">
-                    <Seal text={p.repo} /><a href={p.repo}>{p.name}</a><span class="program__id">{p.id}</span>
-                    <span class={`status status--${statusFill[p.status]}`}>{statusLabel[p.status]}</span>
-                  </p>
-                  <p class="program__title">{p.title}</p>
-                  <p class="program__q">{p.question}</p>
-                  <p class="program__state">{p.state}<span>{p.stack}</span></p>
-                </li>
-              ))}
-            </ul>
-          </article>
-        );
-      })}
-    </div>
-  </section>
-
-  <section class="order">
-    <p class="label">Why we think it can be simpler</p>
-    <h2 class="giant">What looks like chaos <span>may be an order nobody has learned to read yet.</span></h2>
-    <div class="order__grid">
-      <div class="order__text">
-        <p>In 1946 the psychiatrist Nise da Silveira opened a painting studio inside a psychiatric hospital in Engenho de Dentro, Rio de Janeiro. She refused to use electroshock and lobotomy. She gave the people in her care, whom she called clients, paint and paper and no instructions.</p>
-        <p>Her field expected fragments. Again and again they painted circles ordered around a centre. In 1954 she sent photographs to Carl Jung. He confirmed they were mandalas, noticed how regular they were and how often the number four appeared, and read them as the psyche answering chaos with order.</p>
-        <p>We keep two things from her. Order can be there where the consensus sees none, and it takes someone outside the consensus to look. Today’s cloud is boxes stacked on boxes. Our bet is that a simpler order sits under it: a function, a hash, a line.</p>
-        <p class="order__note">The figure is ours: the twelve bars of the L1NE mark, four times around the sun of the first screen. It copies no painting. Each program and article on this site carries a small one, drawn from the SHA-256 of its text.</p>
-      </div>
-      <Mandala text={statement} />
-    </div>
-    <div class="swatches">
-      <p class="label">Materials lab · {palette.length} colours</p>
-      <p class="swatches__say">The colours of this site are theirs. We sampled them from paintings by three artists of the <a href={museum}>Museu de Imagens do Inconsciente</a>, which Nise da Silveira founded in 1952. Emygdio de Barros, Raphael Domingues, Octávio Ignácio and many others painted beside them.</p>
-      <ul>
-        {palette.map((c) => <li class={`sw sw--${c.name}`} style={`--c:${c.hex}`}><b>{c.name}</b><span>{c.hex}</span><span>{c.by}</span></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="thesis">
-    <p class="label">Cloud thesis</p>
-    <h2 class="giant">The step after the box.</h2>
-    <p class="thesis__sub">What each layer virtualized, and the rules of the next one.</p>
-    <ol class="ladder">
-      {ladder.map((step, i) => (
-        <li class={`ladder--${ladderColours[i]}`} style={`--i:${i}`}>
-          <span class="ladder__n">{String(i + 1).padStart(2, '0')}</span><b>{step.era}</b><span>virtualizes {step.virtualizes}</span><span class="ladder__unit">unit: {step.unit}</span>
-        </li>
+      {fields.map((field, i) => (
+        <article class={`field field--${field.colour}`}>
+          <p class="field__top"><span>{String(i + 1).padStart(2, '0')}</span></p>
+          <h3 class="giant">{field.name}</h3>
+          <p class="field__q">{field.question}</p>
+        </article>
       ))}
-    </ol>
-    <dl class="principles">
-      {principles.map((p) => <div><dt><span>{p.id}</span>{p.title}</dt><dd>{p.body}</dd></div>)}
-    </dl>
-    <p class="thesis__note">These are design principles. The l1ne design is at version 0.1 and is not implemented yet; a parser exists.</p>
-  </section>
-
-  <section class="notes">
-    <header class="strip">
-      <p class="strip__label">Articles</p>
-      <h2 class="strip__say">Notes from the lab.</h2>
-      <p class="strip__more"><a href="/articles/">All articles →</a></p>
-    </header>
-    <ArticleList articles={latest} />
-  </section>
-
-  <section class="closing">
-    <p class="giant">{manifesto.lead}</p>
-    <p class="closing__rest">{manifesto.rest}</p>
+    </div>
   </section>
 </Base>

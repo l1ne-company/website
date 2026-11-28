@@ -7,18 +7,14 @@ import { PAVEMENT } from '../lib/ipanema';
 interface Props {
   title?: string;
   description?: string;
-  type?: 'website' | 'article';
-  published?: Date;
   /** Browser chrome colour: the ground of the first panel. */
   themeColor?: string;
-  /** `reading` puts the page on light paper (article pages). */
-  bodyClass?: string;
 }
 
-const { title, description = statement, type = 'website', published, themeColor = '#f1602e', bodyClass } = Astro.props;
+const { title, description = statement, themeColor = '#f1602e' } = Astro.props;
 
-const siteTitle = 'L1NE — an independent research lab';
-const fullTitle = title ? `${title} — L1NE` : siteTitle;
+const siteTitle = 'l1ne';
+const fullTitle = title ? `${title} — l1ne` : siteTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const museum = 'https://museuimagensdoinconsciente.org.br/';
@@ -34,29 +30,27 @@ const museum = 'https://museuimagensdoinconsciente.org.br/';
     <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
-    <link rel="alternate" type="application/rss+xml" title="L1NE articles" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content={themeColor} />
-    <meta property="og:type" content={type} />
-    <meta property="og:site_name" content="L1NE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="l1ne" />
     <meta property="og:title" content={title ?? siteTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    {published && <meta property="article:published_time" content={published.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     {import.meta.env.PROD && <script defer src="/_vercel/insights/script.js"></script>}
   </head>
   <!-- The pavement tile is defined once and used by the hero and the footer. -->
-  <body class={bodyClass} style={`--pavement:${PAVEMENT}`}>
+  <body style={`--pavement:${PAVEMENT}`}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar">
-      <a class="bar__brand" href="/" aria-label="L1NE home"><Logo id="bar-mark" /><span>L1NE</span></a>
+      <a class="bar__brand" href="/" aria-label="l1ne home"><Logo id="bar-mark" /><span>l1ne</span></a>
       <p class="bar__say">Independent research lab<span> · no funding · Brazil</span></p>
       <nav class="bar__nav" aria-label="Primary">
-        <a href="/#research">Research</a><a href="/articles/">Articles</a><a href="https://github.com/l1ne-company">GitHub</a>
+        <a href="/#research">Research</a><a href="https://github.com/l1ne-company">GitHub</a>
       </nav>
     </header>
     <main id="main"><slot /></main>
@@ -64,10 +58,10 @@ const museum = 'https://museuimagensdoinconsciente.org.br/';
       <!-- One course of the Ipanema pavement: the page ends on the promenade it began on. -->
       <div class="orla"></div>
       <div class="foot__row">
-        <p>L1NE · São Paulo, Brazil<br />Independent. No funding. Open source.<span class="foot__best"><br />Best viewed with any browser.</span></p>
+        <p>l1ne · São Paulo, Brazil<br />Independent. No funding. Open source.<span class="foot__best"><br />Best viewed with any browser.</span></p>
         <p>The colours are sampled from paintings by Adelina Gomes, Fernando Diniz and Carlos Pertuis, artists of the <a href={museum}>Museu de Imagens do Inconsciente</a>.</p>
         <p class="foot__links">
-          <a href="/articles/">articles</a><a href="/rss.xml">rss</a><a href="https://github.com/l1ne-company">github</a><a href="mailto:rafael.coutinho@l1ne.company">contact</a>
+          <a href="/rafael.html">rafael</a><a href="https://github.com/l1ne-company">github</a><a href="mailto:rafael.coutinho@l1ne.company">contact</a>
         </p>
       </div>
     </footer>

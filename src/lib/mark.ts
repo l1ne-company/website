@@ -1,4 +1,4 @@
-// Geometry of the L1NE mark, measured from the 400×400 master drawing.
+// Geometry of the l1ne mark, measured from the 400×400 master drawing.
 // Twelve bars on one baseline: five short ones that rise, then seven tall ones that fall.
 // Three straight cuts run through them and meet in a zigzag. Every piece above a cut is
 // narrower than the piece below it, so each bar ends in a detached cap, like the dot on an "i".
