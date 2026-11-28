@@ -47,6 +47,10 @@ br.m{display:none}
 .bar__nav{background:var(--ink);color:var(--paper);gap:clamp(14px,2vw,28px);justify-content:flex-end}
 .bar__nav a{text-decoration:none;padding:12px 0}
 .bar__nav a:hover{text-decoration:underline}
+/* Language switch: a raised 1994 button, the one control in the bar. */
+.bar__nav .bar__lang{background:var(--yellow);color:var(--ink);font-weight:700;padding:4px 9px;box-shadow:var(--up)}
+.bar__nav .bar__lang:hover{text-decoration:none;background:var(--paper)}
+.bar__nav .bar__lang:active{box-shadow:var(--down)}
 
 /* Strip: a one-line section head on ink. */
 .strip{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;min-height:44px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.08em;text-transform:uppercase}

@@ -1,0 +1,57 @@
+---
+// The home page, in either language. src/pages/index.astro and src/pages/pt/index.astro render it.
+import Base from '../layouts/Base.astro';
+import Scene from './Scene.astro';
+import { copy, type Lang } from '../data/research';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { statement, fields, direction, ui } = copy[lang];
+---
+<Base lang={lang}>
+  <section class="hero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true"></div>
+    {lang === 'pt'
+      ? <h1 class="giant">Um <br class="m" />laboratório <br class="m" />independente <br class="d" />para os <br class="m" />problemas <br class="d" />da <br class="m" />internet.</h1>
+      : <h1 class="giant">An <br class="m" />independent <br class="m" />lab <br class="d" />for the <br class="m" />problems <br class="d" />of <br class="m" />the internet.</h1>}
+    <div class="hero__body">
+      <div class="hero__text">
+        <p class="lede">{statement}</p>
+        <p class="cta"><a class="btn" href="#research">{ui.cta}</a></p>
+      </div>
+      <Scene />
+    </div>
+    <div class="pave" data-live aria-hidden="true"><div></div></div>
+  </section>
+
+  <section class="road">
+    <p class="label">{ui.going}</p>
+    <h2 class="giant">{direction.vision}</h2>
+    <p class="road__sub">{direction.visionRest}</p>
+    <dl class="road__now">
+      <div><dt class="label">{ui.today}</dt><dd>{direction.today}</dd></div>
+      <div><dt class="label">{ui.oneDay}</dt><dd>{direction.oneDay}</dd></div>
+    </dl>
+  </section>
+
+  <section id="research" class="research">
+    <header class="strip">
+      <p class="strip__label">{ui.research}</p>
+      <h2 class="strip__say">{ui.questions}</h2>
+      <p class="strip__more"><a href="https://github.com/l1ne-company">github.com/l1ne-company →</a></p>
+    </header>
+    <div class="fields">
+      {fields.map((field, i) => (
+        <article class={`field field--${field.colour}`}>
+          <p class="field__top"><span>{String(i + 1).padStart(2, '0')}</span></p>
+          <h3 class="giant">{field.name}</h3>
+          <p class="field__q">{field.question}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
